@@ -86,6 +86,10 @@ def color565(r, g=None, b=None):
         r, g, b = r[:3]
     return ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3)
 
+def gs4_as_rgb111(i):
+    return color565(((i >> 2) & 1) * 255, ((i >> 1) & 1) * 255, (i & 1) * 255)
+
+
 def retcheck(retvalue):
     # Check the return value of an SDL function and raise an exception if it's not 0
     if retvalue:
@@ -121,6 +125,7 @@ class SDL2_FB(framebuf.FrameBuffer):
         render_flags=SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC,
         x=SDL_WINDOWPOS_CENTERED,
         y=SDL_WINDOWPOS_CENTERED,
+        gen_pattle=None
     ):
         self.width = width
         self.height = height
@@ -180,7 +185,10 @@ class SDL2_FB(framebuf.FrameBuffer):
             self.palette_buf = bytearray(palette_len * 2)
             self.palette_fb = framebuf.FrameBuffer(self.palette_buf, palette_len, 1, framebuf.RGB565)
             for i in range(palette_len):
-                self.palette_fb.pixel(i, 0, color565(255 * i // palette_div, 255 * i // palette_div, 255 * i // palette_div))
+                if gen_pattle == None:
+                    self.palette_fb.pixel(i, 0, color565(255 * i // palette_div, 255 * i // palette_div, 255 * i // palette_div))
+                else:
+                    self.palette_fb.pixel(i, 0, gen_pattle(i))
         else:
             self.real_buf = self.fbuf
         self.init()
